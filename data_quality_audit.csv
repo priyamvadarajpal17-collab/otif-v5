@@ -1,0 +1,59 @@
+Area,Check,Status,Affected rows,Details
+Schema,orders_shipments: required columns,PASS,0,Complete schema
+Grain,orders_shipments: duplicate rows,PASS,0,"15,000 logical rows"
+Schema,vendor_po_data: required columns,PASS,0,Complete schema
+Grain,vendor_po_data: duplicate rows,PASS,0,"4,000 logical rows"
+Schema,vendors_master: required columns,PASS,0,Complete schema
+Grain,vendors_master: duplicate rows,PASS,0,40 logical rows
+Schema,sku_master: required columns,PASS,0,Complete schema
+Grain,sku_master: duplicate rows,PASS,0,180 logical rows
+Schema,dc_master: required columns,PASS,0,Complete schema
+Grain,dc_master: duplicate rows,PASS,0,6 logical rows
+Schema,inventory_current: required columns,PASS,0,Complete schema
+Grain,inventory_current: duplicate rows,PASS,0,750 logical rows
+Grain,orders_shipments: unique order_line_id,PASS,0,Duplicate rows: 0; null keys: 0
+Grain,vendor_po_data: unique po_id,PASS,0,Duplicate rows: 0; null keys: 0
+Grain,vendors_master: unique vendor_id,PASS,0,Duplicate rows: 0; null keys: 0
+Grain,sku_master: unique sku_id,PASS,0,Duplicate rows: 0; null keys: 0
+Grain,dc_master: unique dc_id,PASS,0,Duplicate rows: 0; null keys: 0
+Grain,inventory_current: unique sku_id + dc_id,PASS,0,Duplicate rows: 0; null keys: 0
+Grain,historical_snapshots: unique snapshot_id,PASS,0,Duplicate rows: 0; null keys: 0
+Grain,historical_snapshots: unique order_line_id + snapshot_sequence,PASS,0,Duplicate rows: 0; null keys: 0
+Grain,closed_order_rca_labels: unique order_line_id,PASS,0,Duplicate rows: 0; null keys: 0
+Referential integrity,Orders → SKU,PASS,0,0 orphan keys
+Referential integrity,Orders → DC,PASS,0,0 orphan keys
+Referential integrity,PO → Vendor,PASS,0,0 orphan keys
+Referential integrity,PO → SKU,PASS,0,0 orphan keys
+Referential integrity,PO → DC,PASS,0,0 orphan keys
+Referential integrity,Inventory → SKU,PASS,0,0 orphan keys
+Referential integrity,Inventory → DC,PASS,0,0 orphan keys
+Referential integrity,Snapshots → Order line,PASS,0,0 orphan keys
+Referential integrity,RCA labels → Order line,PASS,0,0 orphan keys
+Referential integrity,Orders → Carrier master,WARNING,13524,No carrier master is present in the finalized six-sheet model
+Controlled vocabulary,Order status,PASS,0,"Allowed: ['Allocated', 'Cancelled', 'Delivered', 'Open', 'Ready to Ship', 'Shipped']"
+Controlled vocabulary,PO status,PASS,0,"Allowed: ['Cancelled', 'Fulfilled', 'Open', 'Partially Fulfilled']"
+Controlled vocabulary,Delivery exception,PASS,0,"Allowed: ['APPOINTMENT_OR_ACCESS_ISSUE', 'CARRIER_DELAY', 'CUSTOMER_RESCHEDULED', 'CUSTOMER_UNAVAILABLE', 'DAMAGED_OR_LOST_IN_TRANSIT', 'DELIVERY_REFUSED', 'NONE', 'OTHER', 'OTHER_TRANSIT_ISSUE', 'VEHICLE_BREAKDOWN']"
+Chronology,Promise start <= promise end,PASS,0,0 invalid rows
+Chronology,Order time <= planned ship,PASS,0,0 invalid rows
+Chronology,Ready time >= order time,PASS,0,0 invalid rows
+Chronology,Actual ship >= ready time,PASS,0,0 invalid rows
+Chronology,Delivery >= actual ship,PASS,0,0 invalid rows
+Chronology,PO promise >= PO raised,PASS,0,0 invalid rows
+Chronology,PO delivery >= PO raised,PASS,0,0 invalid rows
+Quantity chain,Allocated <= ordered,PASS,0,0 invalid rows
+Quantity chain,Shipped <= allocated,PASS,0,0 invalid rows
+Quantity chain,Delivered <= shipped,PASS,0,0 invalid rows
+Quantity chain,PO actual <= promised,PASS,0,0 invalid rows
+Quantity chain,PO accepted <= actual,PASS,0,0 invalid rows
+Quantity chain,Reserved inventory <= stock on hand,PASS,0,0 invalid rows
+Completeness,Delivered lines have shipment and delivery evidence,PASS,0,0 delivered lines incomplete
+Class balance,Time outcome success rate,WARNING,1,Observed success: 74.7%; PDF expectation: 80–95%
+Class balance,Full outcome success rate,WARNING,1,Observed success: 77.9%; PDF expectation: 80–95%
+Snapshot leakage,Snapshot occurs after order,PASS,0,0 violating snapshots
+Snapshot leakage,Ready event is not from the future,PASS,0,0 violating snapshots
+Snapshot leakage,Ship event is not from the future,PASS,0,0 violating snapshots
+Snapshot leakage,Final delivery time withheld,PASS,0,0 violating snapshots
+Snapshot leakage,Final delivered quantity withheld,PASS,0,0 violating snapshots
+Snapshot leakage,Final exception withheld,PASS,0,0 violating snapshots
+Snapshot leakage,Snapshot weights sum to one per order line,PASS,0,0 order lines have invalid total weight
+Derived labels,Deterministic RCA reference agreement,PASS,0,Flag-level agreement: 99.80%; vendor lineage is inferred
